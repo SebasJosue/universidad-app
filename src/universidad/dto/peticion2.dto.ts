@@ -3,13 +3,23 @@ import {
   IsString,
 } from 'class-validator';
 
-export class CreateEstudianteDto {
+class EstudianteDto {
   @IsString()
   nombres!: string;
 
   @IsString()
   apellidos!: string;
+}
+
+export class Peticion2Dto {
+  @IsString()
+  ciclo!: string;
 
   @IsInt()
   carreraId!: number;
+
+  estudiante!: EstudianteDto;
+
+  @IsString()
+  paralelo!: string;
 }

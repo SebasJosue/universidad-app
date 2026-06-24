@@ -3,7 +3,7 @@ import {
   IsString,
 } from 'class-validator';
 
-export class CreateLaboratorioDto {
+export class Peticion3Dto {
   @IsString()
   nombre!: string;
 

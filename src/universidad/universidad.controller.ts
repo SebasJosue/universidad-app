@@ -1,18 +1,14 @@
 import {
   Body,
   Controller,
-  Get,
   Post,
 } from '@nestjs/common';
 
 import { UniversidadService } from './universidad.service.js';
 
-import { CreateCarreraDto } from './dto/create-carrera.dto.js';
-import { CreateMateriaDto } from './dto/create-materia.dto.js';
-import { CreateCicloDto } from './dto/create-ciclo.dto.js';
-import { CreateEstudianteDto } from './dto/create-estudiante.dto.js';
-import { CreateMatriculaDto } from './dto/create-matricula.dto.js';
-import { CreateLaboratorioDto } from './dto/create-laboratorio.dto.js';
+import { Peticion1Dto } from './dto/peticion1.dto.js';
+import { Peticion2Dto } from './dto/peticion2.dto.js';
+import { Peticion3Dto } from './dto/peticion3.dto.js';
 
 @Controller('universidad')
 export class UniversidadController {
@@ -20,60 +16,24 @@ export class UniversidadController {
     private readonly universidadService: UniversidadService,
   ) {}
 
-  @Post('carrera')
-  createCarrera(
-    @Body() data: CreateCarreraDto,
+  @Post('peticion1')
+  peticion1(
+    @Body() data: Peticion1Dto,
   ) {
-    return this.universidadService.createCarrera(data);
+    return this.universidadService.peticion1(data);
   }
 
-  @Post('materia')
-  createMateria(
-    @Body() data: CreateMateriaDto,
+  @Post('peticion2')
+  peticion2(
+    @Body() data: Peticion2Dto,
   ) {
-    return this.universidadService.createMateria(data);
+    return this.universidadService.peticion2(data);
   }
 
-  @Post('ciclo')
-  createCiclo(
-    @Body() data: CreateCicloDto,
+  @Post('peticion3')
+  peticion3(
+    @Body() data: Peticion3Dto,
   ) {
-    return this.universidadService.createCiclo(data);
-  }
-
-  @Post('estudiante')
-  createEstudiante(
-    @Body() data: CreateEstudianteDto,
-  ) {
-    return this.universidadService.createEstudiante(data);
-  }
-
-  @Post('matricula')
-  createMatricula(
-    @Body() data: CreateMatriculaDto,
-  ) {
-    return this.universidadService.createMatricula(data);
-  }
-
-  @Post('laboratorio')
-  createLaboratorio(
-    @Body() data: CreateLaboratorioDto,
-  ) {
-    return this.universidadService.createLaboratorio(data);
-  }
-
-  @Get('peticion1')
-  peticion1() {
-    return this.universidadService.peticion1();
-  }
-
-  @Get('peticion2')
-  peticion2() {
-    return this.universidadService.peticion2();
-  }
-
-  @Get('peticion3')
-  peticion3() {
-    return this.universidadService.peticion3();
+    return this.universidadService.peticion3(data);
   }
 }
