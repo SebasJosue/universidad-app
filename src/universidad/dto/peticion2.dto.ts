@@ -1,5 +1,4 @@
 import {
-  IsInt,
   IsString,
 } from 'class-validator';
 
@@ -15,8 +14,8 @@ export class Peticion2Dto {
   @IsString()
   ciclo!: string;
 
-  @IsInt()
-  carreraId!: number;
+  @IsString()
+  carrera!: string;
 
   estudiante!: EstudianteDto;
 

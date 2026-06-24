@@ -1,5 +1,4 @@
 import {
-  IsInt,
   IsString,
 } from 'class-validator';
 
@@ -7,9 +6,9 @@ export class Peticion3Dto {
   @IsString()
   nombre!: string;
 
-  @IsInt()
-  cicloId!: number;
+  @IsString()
+  ciclo!: string;
 
-  @IsInt()
-  materiaId!: number;
+  @IsString()
+  materia!: string;
 }

@@ -13,55 +13,60 @@ export class UniversidadService {
   ) {}
 
   async peticion1(data: Peticion1Dto) {
-    // Crear carrera
-    const carrera = await this.prisma.carrera.create({
-      data: { nombre: data.carrera },
+    const { carrera, materias } = data;
+
+    const nuevaCarrera = await this.prisma.carrera.create({
+      data: { nombre: carrera },
     });
 
-    // Crear materias
-    const materias = await Promise.all(
-      data.materias.map((nombre) =>
+    const nuevasMaterias = await Promise.all(
+      materias.map((nombre) =>
         this.prisma.materia.create({
-          data: { nombre, carreraId: carrera.id },
+          data: { nombre, carreraId: nuevaCarrera.id },
         }),
       ),
     );
 
-    // Consultar carrera con materias
     return this.prisma.carrera.findUnique({
-      where: { id: carrera.id },
+      where: { id: nuevaCarrera.id },
       include: { materias: true },
     });
   }
 
   async peticion2(data: Peticion2Dto) {
-    // Crear ciclo
-    const ciclo = await this.prisma.ciclo.create({
-      data: { nombre: data.ciclo, activo: true },
+    const { ciclo, carrera, estudiante, paralelo } = data;
+    const { nombres, apellidos } = estudiante;
+
+    const carreraExistente = await this.prisma.carrera.findFirst({
+      where: { nombre: carrera },
+    });
+    if (!carreraExistente) {
+      throw new Error(`Carrera "${carrera}" no existe`);
+    }
+
+    const nuevoCiclo = await this.prisma.ciclo.create({
+      data: { nombre: ciclo, activo: true },
     });
 
-    // Crear estudiante
-    const estudiante = await this.prisma.estudiante.create({
+    const nuevoEstudiante = await this.prisma.estudiante.create({
       data: {
-        nombres: data.estudiante.nombres,
-        apellidos: data.estudiante.apellidos,
-        carreraId: data.carreraId,
+        nombres,
+        apellidos,
+        carreraId: carreraExistente.id,
       },
     });
 
-    // Crear matrícula
-    const matricula = await this.prisma.matricula.create({
+    await this.prisma.matricula.create({
       data: {
-        estudianteId: estudiante.id,
-        cicloId: ciclo.id,
+        estudianteId: nuevoEstudiante.id,
+        cicloId: nuevoCiclo.id,
         activa: true,
-        paralelo: data.paralelo,
+        paralelo,
       },
     });
 
-    // Consultar ciclo con matrículas activas y estudiantes
     return this.prisma.ciclo.findUnique({
-      where: { id: ciclo.id },
+      where: { id: nuevoCiclo.id },
       include: {
         matriculas: {
           where: { activa: true },
@@ -72,28 +77,30 @@ export class UniversidadService {
   }
 
   async peticion3(data: Peticion3Dto) {
-    // Verificar que ciclo existe y está activo
-    const ciclo = await this.prisma.ciclo.findFirst({
-      where: { id: data.cicloId, activo: true },
-    });
-    if (!ciclo) throw new Error('Ciclo no existe o no está activo');
+    const { nombre, ciclo, materia } = data;
 
-    // Verificar que materia existe
-    const materia = await this.prisma.materia.findUnique({
-      where: { id: data.materiaId },
+    const cicloExistente = await this.prisma.ciclo.findFirst({
+      where: { nombre: ciclo, activo: true },
     });
-    if (!materia) throw new Error('Materia no existe');
+    if (!cicloExistente) {
+      throw new Error(`Ciclo "${ciclo}" no existe o no está activo`);
+    }
 
-    // Crear laboratorio
+    const materiaExistente = await this.prisma.materia.findFirst({
+      where: { nombre: materia },
+    });
+    if (!materiaExistente) {
+      throw new Error(`Materia "${materia}" no existe`);
+    }
+
     const laboratorio = await this.prisma.laboratorio.create({
       data: {
-        nombre: data.nombre,
-        cicloId: data.cicloId,
-        materiaId: data.materiaId,
+        nombre,
+        cicloId: cicloExistente.id,
+        materiaId: materiaExistente.id,
       },
     });
 
-    // Consultar laboratorio con ciclo y materia
     return this.prisma.laboratorio.findUnique({
       where: { id: laboratorio.id },
       include: { ciclo: true, materia: true },
